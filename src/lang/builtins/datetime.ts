@@ -93,6 +93,14 @@ function addMonths(serial: number, months: number): VBDate {
   return dateFrom(y, m, Math.min(p.d, daysInMonth(y, m)), p.h, p.n, p.s);
 }
 
+const MIN_DATE_DAY = dateToDays(dateFrom(100, 1, 1).serial);
+const END_DATE_DAY = dateToDays(dateFrom(10000, 1, 1).serial);
+
+function checkedDateFromDays(days: number): VBDate {
+  if (!(days >= MIN_DATE_DAY && days < END_DATE_DAY)) throw new VBRuntimeError(5);
+  return dateFromDays(days);
+}
+
 def('DateAdd', 3, 3, a => {
   const iv = interval(a[0]);
   if (isNullV(plain(a[2]))) return Null;
@@ -103,11 +111,11 @@ def('DateAdd', 3, 3, a => {
     case 'yyyy': return addMonths(s, n * 12);
     case 'q': return addMonths(s, n * 3);
     case 'm': return addMonths(s, n);
-    case 'y': case 'd': case 'w': return dateFromDays(days + n);
-    case 'ww': return dateFromDays(days + n * 7);
-    case 'h': return dateFromDays(days + n / 24);
-    case 'n': return dateFromDays(days + n / 1440);
-    case 's': return dateFromDays(days + n / 86400);
+    case 'y': case 'd': case 'w': return checkedDateFromDays(days + n);
+    case 'ww': return checkedDateFromDays(days + n * 7);
+    case 'h': return checkedDateFromDays(days + n / 24);
+    case 'n': return checkedDateFromDays(days + n / 1440);
+    case 's': return checkedDateFromDays(days + n / 86400);
   }
 });
 
